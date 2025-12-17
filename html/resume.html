@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sophia Dalby | Resume</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --card: rgba(255,255,255,0.06);
+      --card2: rgba(255,255,255,0.08);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.72);
+      --faint: rgba(255,255,255,0.55);
+      --line: rgba(255,255,255,0.14);
+      --accent: #7dd3fc;      /* light sky */
+      --accent2: #a78bfa;     /* soft purple */
+      --chip: rgba(125,211,252,0.12);
+      --shadow: 0 18px 55px rgba(0,0,0,0.45);
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(125,211,252,0.16), transparent 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(167,139,250,0.14), transparent 60%),
+        radial-gradient(900px 650px at 50% 95%, rgba(34,197,94,0.08), transparent 60%),
+        var(--bg);
+      min-height: 100vh;
+      padding: 40px 18px;
+    }
+
+    .container{
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .resume{
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.045));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    header{
+      padding: 28px 28px 22px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .name{
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 260px;
+    }
+
+    h1{
+      margin: 0;
+      font-size: 32px;
+      letter-spacing: 0.2px;
+      line-height: 1.1;
+    }
+
+    .subtitle{
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pillbar{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .pill{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .dot{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 3px rgba(125,211,252,0.12);
+    }
+
+    main{
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 18px;
+      padding: 22px 22px 26px;
+    }
+
+    @media (max-width: 860px){
+      main{ grid-template-columns: 1fr; }
+      .pillbar{ justify-content: flex-start; }
+    }
+
+    .card{
+      background: rgba(255,255,255,0.045);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .section-title{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title h2{
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.86);
+    }
+
+    .bar{
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, rgba(125,211,252,0.5), rgba(167,139,250,0.25), transparent);
+      border-radius: 999px;
+    }
+
+    .item{
+      padding: 12px 0;
+      border-top: 1px dashed rgba(255,255,255,0.14);
+    }
+    .item:first-of-type{
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .item-head{
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .role{
+      font-weight: 650;
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .meta{
+      color: var(--faint);
+      font-size: 12px;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .desc{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .chips{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip{
+      background: var(--chip);
+      border: 1px solid rgba(125,211,252,0.22);
+      color: rgba(255,255,255,0.86);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .list{
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .award{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px dashed rgba(255,255,255,0.14);
+    }
+    .award:first-of-type{ border-top: none; padding-top: 0; }
+    .award strong{ font-size: 14px; }
+    .award span{ color: var(--faint); font-size: 12px; }
+
+    footer{
+      padding: 16px 22px 22px;
+      border-top: 1px solid var(--line);
+      color: rgba(255,255,255,0.55);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .print-note{
+      opacity: 0.8;
+    }
+
+    /* Print-friendly */
+    @media print{
+      body{ background: #fff; color: #111; padding: 0; }
+      .resume{ box-shadow: none; border: 1px solid #ddd; }
+      header, footer{ border-color: #e5e5e5; }
+      .card{ background: #fff; border-color: #e5e5e5; }
+      .section-title h2{ color: #111; }
+      .desc, .list, .subtitle, .pill, .meta, footer{ color: #333 !important; }
+      .dot{ box-shadow: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <article class="resume" aria-label="Resume for Sophia Dalby">
+      <header>
+        <div class="name">
+          <h1>Sophia Dalby</h1>
+          <p class="subtitle">Professional Resume</p>
+        </div>
+
+        <div class="pillbar" aria-label="Quick info">
+          <span class="pill"><span class="dot"></span> Provo, UT (optional)</span>
+          <span class="pill"><span class="dot"></span> Available for internships / roles</span>
+          <span class="pill"><span class="dot"></span> Strong people & communication skills</span>
+        </div>
+      </header>
+
+      <main>
+        <!-- LEFT COLUMN -->
+        <section class="card" aria-label="Work Experience">
+          <div class="section-title">
+            <h2>Work Experience</h2>
+            <div class="bar"></div>
+          </div>
+
+          <div class="item">
+            <div class="item-head">
+              <p class="role">Full-time Missionary</p>
+              <p class="meta">The Church of Jesus Christ of Latter-day Saints</p>
+            </div>
+            <p class="desc">
+              Developed strong communication, teaching, and relationship-building abilities through daily service and
+              consistent goal setting in a high-accountability environment.
+            </p>
+          </div>
+
+          <div class="item">
+            <div class="item-head">
+              <p class="role">MTC Teacher</p>
+              <p class="meta">Missionary Training Center</p>
+            </div>
+            <p class="desc">
+              Taught and coached individuals in a structured learning environment, adapting instruction to different
+              learning styles while supporting measurable progress.
+            </p>
+          </div>
+
+          <div class="item">
+            <div class="item-head">
+              <p class="role">Restaurant Server</p>
+              <p class="meta">Hospitality / Food Service</p>
+            </div>
+            <p class="desc">
+              Delivered fast, friendly service under pressure, prioritized tasks during rush periods, and supported team
+              coordination to improve guest experience.
+            </p>
+          </div>
+
+          <div class="item">
+            <div class="item-head">
+              <p class="role">Customer Service Agent</p>
+              <p class="meta">Customer Support</p>
+            </div>
+            <p class="desc">
+              Resolved customer issues using active listening and problem-solving, communicated clearly, and maintained
+              professionalism across a variety of customer needs.
+            </p>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN -->
+        <aside class="card" aria-label="Education, Skills, Awards">
+          <div class="section-title">
+            <h2>Education</h2>
+            <div class="bar"></div>
+          </div>
+
+          <div class="item">
+            <div class="item-head">
+              <p class="role">Associate’s Degree</p>
+              <p class="meta">BYU–Hawaii</p>
+            </div>
+            <p class="desc">Completed associate-level coursework with an emphasis on growth, discipline, and leadership.</p>
+          </div>
+
+          <div class="item">
+            <div class="item-head">
+              <p class="role">Brigham Young University (BYU)</p>
+              <p class="meta">Current / Continuing</p>
+            </div>
+            <p class="desc">Pursuing continued education and professional development.</p>
+          </div>
+
+          <div style="height: 14px;"></div>
+
+          <div class="section-title">
+            <h2>Skills</h2>
+            <div class="bar"></div>
+          </div>
+
+          <div class="chips" aria-label="Skills list">
+            <span class="chip">Communication</span>
+            <span class="chip">Problem Solving</span>
+            <span class="chip">Team Work</span>
+          </div>
+
+          <div style="height: 18px;"></div>
+
+          <div class="section-title">
+            <h2>Awards</h2>
+            <div class="bar"></div>
+          </div>
+
+          <div class="award">
+            <strong>Rookie Record Holder</strong>
+            <span>BK Marketing</span>
+          </div>
+        </aside>
+      </main>
+
+      <footer>
+        <span class="print-note">Tip: Use your browser’s Print → “Save as PDF” for a clean PDF resume.</span>
+        <span>© <span id="year"></span> Sophia Dalby</span>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    // Keeps the footer year current
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+

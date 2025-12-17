@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordle-ish — Single File</title>
+  <style>
+    :root{
+      --bg: #0b1220;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.70);
+      --line: rgba(255,255,255,0.14);
+
+      --good: #22c55e;   /* green */
+      --close:#f59e0b;   /* amber */
+      --bad:  rgba(255,255,255,0.14);
+
+      --accent: #7dd3fc;  /* sky */
+      --accent2:#a78bfa;  /* purple */
+      --shadow: 0 18px 55px rgba(0,0,0,0.45);
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--text);
+      padding: 28px 14px;
+      background:
+        radial-gradient(900px 600px at 15% 10%, rgba(125,211,252,0.16), transparent 60%),
+        radial-gradient(900px 600px at 85% 25%, rgba(167,139,250,0.14), transparent 60%),
+        radial-gradient(900px 650px at 50% 95%, rgba(34,197,94,0.08), transparent 60%),
+        var(--bg);
+    }
+
+    .app{
+      width: min(980px, 100%);
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.045));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    header{
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .title{
+      display: grid;
+      gap: 4px;
+    }
+
+    h1{
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .sub{
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .actions{
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .btn{
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+    .btn:hover{ background: rgba(255,255,255,0.08); }
+    .btn:active{ transform: translateY(1px); }
+    .dot{
+      width: 9px; height: 9px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 3px rgba(125,211,252,0.12);
+    }
+
+    main{
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      padding: 16px;
+    }
+    @media (max-width: 880px){
+      main{ grid-template-columns: 1fr; }
+      .actions{ justify-content: flex-start; }
+    }
+
+    .card{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.045);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .row{
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .status{
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .status strong{ color: var(--text); font-weight: 650; }
+
+    .board{
+      display: grid;
+      gap: 10px;
+      justify-content: center;
+      padding: 14px 6px 6px;
+    }
+
+    .grid{
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .grid-row{
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .cell{
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.20);
+      background: rgba(255,255,255,0.03);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      user-select: none;
+      transition: transform 0.08s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cell.filled{
+      border-color: rgba(255,255,255,0.32);
+      background: rgba(255,255,255,0.06);
+      transform: translateY(-1px);
+    }
+
+    .cell.reveal{
+      border-color: transparent;
+      color: rgba(255,255,255,0.95);
+    }
+
+    .cell.correct{ background: color-mix(in oklab, var(--good) 70%, rgba(255,255,255,0.08)); }
+    .cell.present{ background: color-mix(in oklab, var(--close) 70%, rgba(255,255,255,0.08)); }
+    .cell.absent { background: rgba(255,255,255,0.12); }
+
+    /* “Flip” animation (simple, lightweight) */
+    @keyframes flipIn {
+      0%   { transform: rotateX(0deg); }
+      49%  { transform: rotateX(90deg); }
+      50%  { transform: rotateX(90deg); }
+      100% { transform: rotateX(0deg); }
+    }
+    .cell.flip { animation: flipIn 380ms ease both; transform-origin: center; }
+
+    /* Keyboard */
+    .kbd{
+      display: grid;
+      gap: 10px;
+      padding: 10px 0 0;
+    }
+    .kbd-row{
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+    }
+    .kbd-row.middle{ grid-template-columns: repeat(9, 1fr); padding: 0 18px; }
+    .kbd-row.bottom{ grid-template-columns: 1.5fr repeat(7, 1fr) 1.5fr; }
+
+    .key{
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.9);
+      padding: 12px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+      display: grid;
+      place-items: center;
+    }
+    .key:hover{ background: rgba(255,255,255,0.08); }
+    .key:active{ transform: translateY(1px); }
+
+    .key.correct{ background: color-mix(in oklab, var(--good) 65%, rgba(255,255,255,0.08)); border-color: transparent; }
+    .key.present{ background: color-mix(in oklab, var(--close) 65%, rgba(255,255,255,0.08)); border-color: transparent; }
+    .key.absent { background: rgba(255,255,255,0.12); border-color: transparent; color: rgba(255,255,255,0.75); }
+
+    /* Side panel */
+    .legend{
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .legend-item{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .swatch{
+      width: 16px;
+      height: 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+    }
+    .swatch.correct{ background: color-mix(in oklab, var(--good) 70%, rgba(255,255,255,0.08)); border-color: transparent; }
+    .swatch.present{ background: color-mix(in oklab, var(--close) 70%, rgba(255,255,255,0.08)); border-color: transparent; }
+    .swatch.absent { background: rgba(255,255,255,0.12); border-color: transparent; }
+
+    .small{
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 0;
+      line-height: 1.5;
+    }
+
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.65);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.92);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      max-width: min(520px, calc(100vw - 24px));
+      text-align: center;
+      line-height: 1.35;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+
+    /* Accessibility focus */
+    .btn:focus, .key:focus{
+      outline: 2px solid rgba(125,211,252,0.5);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <h1>Wordle-ish</h1>
+        <p class="sub">Guess the <strong>5-letter</strong> word in <strong>6</strong> tries. Type or tap the keyboard.</p>
+      </div>
+      <div class="actions">
+        <button class="btn" id="newGameBtn" type="button" title="Start a new game">
+          <span class="dot"></span> New Game
+        </button>
+        <button class="btn" id="hintBtn" type="button" title="Reveal a tiny hint (costs your pride)">
+          <span class="dot"></span> Hint
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" aria-label="Game board">
+        <div class="row">
+          <div class="status" id="status">Start typing to begin…</div>
+          <div class="status"><strong id="triesLeft">6</strong> tries left</div>
+        </div>
+
+        <div class="board">
+          <div class="grid" id="grid" aria-label="Word grid"></div>
+
+          <div class="kbd" aria-label="On-screen keyboard">
+            <div class="kbd-row" id="kbdTop"></div>
+            <div class="kbd-row middle" id="kbdMid"></div>
+            <div class="kbd-row bottom" id="kbdBottom"></div>
+          </div>
+        </div>
+
+        <p class="small">
+          Controls: letters A–Z, <strong>Enter</strong> to submit, <strong>Backspace</strong> to delete.
+          (This is a fun clone — not affiliated with Wordle.)
+        </p>
+      </section>
+
+      <aside class="card" aria-label="How to play and legend">
+        <div class="row" style="justify-content: space-between;">
+          <div class="status"><strong>How it works</strong></div>
+          <div class="status" id="seedInfo"></div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="swatch correct"></span>
+            <span><strong style="color: var(--text);">Correct</strong>: right letter, right spot.</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch present"></span>
+            <span><strong style="color: var(--text);">Present</strong>: right letter, wrong spot.</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch absent"></span>
+            <span><strong style="color: var(--text);">Absent</strong>: not in the word.</span>
+          </div>
+        </div>
+
+        <div style="height: 12px;"></div>
+
+        <div class="status"><strong>Mini goals</strong></div>
+        <ul class="list" style="margin-top: 8px;">
+          <li class="small">Try solving in 3 guesses or less.</li>
+          <li class="small">Avoid repeating gray letters.</li>
+          <li class="small">Use your second guess to test lots of new letters.</li>
+        </ul>
+
+        <div style="height: 12px;"></div>
+
+        <div class="status"><strong>Hint button</strong></div>
+        <p class="small" id="hintText">No hint used yet.</p>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /***************
+     * WORD LIST
+     * (Lightweight built-in list; you can expand it.)
+     ***************/
+    const WORDS = [
+      "ABOUT","ABOVE","ACTOR","ACUTE","ADMIT","ADOPT","AGAIN","AGILE","AHEAD","ALBUM",
+      "ALERT","ALIEN","ALIVE","ALLOW","ALONE","ALONG","AMBER","ANGEL","ANGLE","ANGRY",
+      "APPLE","APPLY","ARENA","ARGUE","ARISE","ARRAY","ASIDE","ASSET","AUDIO","AWARE",
+      "BADGE","BAKER","BASIC","BEACH","BEGAN","BEGIN","BEING","BELLY","BENCH","BERRY",
+      "BIRTH","BLACK","BLAME","BLEND","BLISS","BLOCK","BLOOM","BOARD","BOOST","BRAIN",
+      "BRAVE","BREAD","BRICK","BRIEF","BRING","BROAD","BROWN","BUILD","BUILT","BUYER",
+      "CABLE","CALM","CANDY","CARRY","CATCH","CAUSE","CHAIN","CHAIR","CHANT","CHASE",
+      "CHEAP","CHECK","CHESS","CHIEF","CHILD","CHILL","CHOIR","CIVIL","CLAIM","CLASS",
+      "CLEAN","CLEAR","CLERK","CLICK","CLIMB","CLOCK","CLOSE","CLOUD","COACH","COAST",
+      "COLOR","COULD","COUNT","COURT","COVER","CRACK","CRAFT","CRANE","CRASH","CRISP",
+      "CROWD","CROWN","CURVE","CYCLE",
+      "DAILY","DANCE","DEALT","DEBUT","DELAY","DEPTH","DOUBT","DOZEN","DREAM","DRINK",
+      "DRIVE","DROVE",
+      "EARLY","EARTH","EIGHT","ELDER","EMPTY","ENJOY","ENTER","EQUAL","ERROR","EVENT",
+      "FAITH","FALSE","FANCY","FEAST","FIBER","FIELD","FINAL","FIRST","FIXED","FLAME",
+      "FLASH","FLEET","FLOOR","FOCUS","FORCE","FORTH","FOUND","FRAME","FRESH","FRONT",
+      "FRUIT","FUNNY",
+      "GAMER","GIANT","GLASS","GLOVE","GRACE","GRADE","GRAIN","GRAND","GRANT","GRASS",
+      "GREAT","GREEN","GROUP","GUARD","GUESS",
+      "HAPPY","HEART","HONEY","HOUSE","HUMAN","HUMOR",
+      "IDEAL","IMAGE","INDEX","INNER","INPUT","ISSUE",
+      "JELLY","JOINT","JUDGE","JUICE",
+      "KNIFE","KNOCK",
+      "LAYER","LEARN","LEAST","LEVEL","LIGHT","LIMIT","LOCAL","LUCKY",
+      "MAGIC","MAJOR","MAKER","MARCH","MATCH","MAYBE","MEDIA","MERCY","METAL","MIGHT",
+      "MODEL","MONEY","MONTH","MORAL","MOTOR","MOUNT","MOUSE","MOVIE",
+      "NERVE","NEVER","NIGHT","NINJA","NOBLE","NOISE","NORTH","NOTED","NOVEL","NURSE",
+      "OCEAN","OFFER","OFTEN","ORDER","OTHER","OUTER",
+      "PANEL","PARTY","PAUSE","PEACE","PHONE","PHOTO","PILOT","PLAIN","PLANT","PLATE",
+      "PLAZA","POINT","POWER","PRESS","PRICE","PRIDE","PRIME","PRINT","PROOF","PROUD",
+      "PULSE",
+      "QUEEN","QUICK","QUIET",
+      "RADIO","RAISE","RANGE","RAPID","RATIO","REACH","REACT","READY","REALM","REPLY",
+      "RIGHT","RIVER","ROAST","ROBOT","ROUND","ROUTE",
+      "SCALE","SCENE","SCOPE","SCORE","SCOUT","SCREW","SERVE","SHARE","SHIFT","SHINE",
+      "SHIRT","SHOCK","SHOOT","SHORT","SHOWN","SIGHT","SIMPLE","SINCE","SKILL","SMART",
+      "SMILE","SOLID","SOLVE","SOUND","SPACE","SPARE","SPARK","SPEAK","SPEED","SPICE",
+      "SPLIT","SPORT","STACK","STAGE","START","STATE","STEEL","STILL","STORY","STRIP",
+      "STUDY","STYLE","SUGAR","SUNNY","SUPER","SWEET",
+      "TABLE","TAKEN","TASTE","TEACH","THANK","THEME","THINK","THIRD","THOSE","THREE",
+      "TIGER","TITLE","TODAY","TOKEN","TOUGH","TRACE","TRACK","TRADE","TRAIN","TREND",
+      "TRIAL","TRUST","TRUTH","TUTOR",
+      "UNDER","UNION","UNITY","UNTIL",
+      "VALUE","VIDEO","VISIT","VITAL","VOICE",
+      "WATER","WHEAT","WHOLE","WORLD","WORTH","WRITE",
+      "YEAST","YOUNG",
+      "ZEBRA"
+    ];
+
+    /***************
+     * GAME STATE
+     ***************/
+    const ROWS = 6;
+    const COLS = 5;
+
+    let secret = "";
+    let row = 0;
+    let col = 0;
+    let grid = [];        // 2D letters
+    let done = false;
+    let hintUsed = false;
+
+    // Keyboard status map: letter -> "correct" | "present" | "absent"
+    const keyState = new Map();
+
+    /***************
+     * DOM
+     ***************/
+    const gridEl = document.getElementById("grid");
+    const statusEl = document.getElementById("status");
+    const triesLeftEl = document.getElementById("triesLeft");
+    const toastEl = document.getElementById("toast");
+    const hintBtn = document.getElementById("hintBtn");
+    const hintTextEl = document.getElementById("hintText");
+    const seedInfoEl = document.getElementById("seedInfo");
+
+    const kbdTopEl = document.getElementById("kbdTop");
+    const kbdMidEl = document.getElementById("kbdMid");
+    const kbdBottomEl = document.getElementById("kbdBottom");
+
+    const LAYOUT = [
+      ["Q","W","E","R","T","Y","U","I","O","P"],
+      ["A","S","D","F","G","H","J","K","L"],
+      ["ENTER","Z","X","C","V","B","N","M","DEL"]
+    ];
+
+    function showToast(msg){
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1400);
+    }
+
+    function setStatus(msg){
+      statusEl.textContent = msg;
+    }
+
+    function updateTries(){
+      triesLeftEl.textContent = String(ROWS - row);
+    }
+
+    /***************
+     * INIT UI
+     ***************/
+    function buildGrid(){
+      gridEl.innerHTML = "";
+      for(let r=0; r<ROWS; r++){
+        const rowEl = document.createElement("div");
+        rowEl.className = "grid-row";
+        rowEl.setAttribute("role","row");
+        for(let c=0; c<COLS; c++){
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.setAttribute("role","gridcell");
+          cell.setAttribute("aria-label", `Row ${r+1}, Column ${c+1}`);
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          rowEl.appendChild(cell);
+        }
+        gridEl.appendChild(rowEl);
+      }
+    }
+
+    function buildKeyboard(){
+      const makeKey = (label) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "key";
+        b.textContent = label === "DEL" ? "⌫" : label;
+        b.dataset.key = label;
+        b.addEventListener("click", () => handleKey(label));
+        return b;
+      };
+
+      kbdTopEl.innerHTML = "";
+      kbdMidEl.innerHTML = "";
+      kbdBottomEl.innerHTML = "";
+
+      LAYOUT[0].forEach(k => kbdTopEl.appendChild(makeKey(k)));
+      LAYOUT[1].forEach(k => kbdMidEl.appendChild(makeKey(k)));
+      LAYOUT[2].forEach(k => kbdBottomEl.appendChild(makeKey(k)));
+    }
+
+    function cellEl(r,c){
+      return gridEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+    }
+
+    function paintCell(r,c,letter){
+      const el = cellEl(r,c);
+      el.textContent = letter || "";
+      el.classList.toggle("filled", Boolean(letter));
+    }
+
+    function paintKeyboard(){
+      // Apply strongest state: correct > present > absent
+      const strength = { absent: 1, present: 2, correct: 3 };
+      document.querySelectorAll(".key").forEach(k => {
+        const label = k.dataset.key;
+        if(label.length !== 1) return;
+        k.classList.remove("correct","present","absent");
+        const st = keyState.get(label);
+        if(st) k.classList.add(st);
+      });
+    }
+
+    /***************
+     * GAME LOGIC
+     ***************/
+    function pickSecret(){
+      // “Daily-like” deterministic pick based on date (local),
+      // but still lets New Game reshuffle with a salt.
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth()+1).padStart(2,"0");
+      const dd = String(d.getDate()).padStart(2,"0");
+      const base = `${yyyy}-${mm}-${dd}`;
+
+      // Add a small salt that changes on each new game.
+      const salt = String(Math.floor(Math.random()*1e9));
+      const seed = base + ":" + salt;
+
+      // Simple hash -> index
+      let h = 2166136261;
+      for(let i=0;i<seed.length;i++){
+        h ^= seed.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const idx = Math.abs(h) % WORDS.length;
+      seedInfoEl.textContent = "Seed: " + base;
+      return WORDS[idx];
+    }
+
+    function resetGame(){
+      secret = pickSecret();
+      row = 0;
+      col = 0;
+      done = false;
+      hintUsed = false;
+      keyState.clear();
+
+      grid = Array.from({length: ROWS}, () => Array.from({length: COLS}, () => ""));
+      buildGrid();
+      buildKeyboard();
+
+      setStatus("Start typing to begin…");
+      updateTries();
+      hintTextEl.textContent = "No hint used yet.";
+      showToast("New game started!");
+      // For debugging you can uncomment:
+      // console.log("SECRET:", secret);
+    }
+
+    function currentGuess(){
+      return grid[row].join("");
+    }
+
+    function handleKey(k){
+      if(done) return;
+
+      if(k === "ENTER"){
+        submitGuess();
+        return;
+      }
+      if(k === "DEL"){
+        backspace();
+        return;
+      }
+
+      if(/^[A-Z]$/.test(k)){
+        typeLetter(k);
+      }
+    }
+
+    function typeLetter(letter){
+      if(col >= COLS) return;
+      grid[row][col] = letter;
+      paintCell(row, col, letter);
+      col++;
+    }
+
+    function backspace(){
+      if(col <= 0) return;
+      col--;
+      grid[row][col] = "";
+      paintCell(row, col, "");
+    }
+
+    function submitGuess(){
+      if(col < COLS){
+        showToast("Need 5 letters.");
+        return;
+      }
+
+      const guess = currentGuess();
+      if(!WORDS.includes(guess)){
+        showToast("Not in word list.");
+        return;
+      }
+
+      const result = scoreGuess(guess, secret);
+      revealRow(result, guess);
+
+      // update keyboard states
+      for(let i=0;i<COLS;i++){
+        const ch = guess[i];
+        const st = result[i]; // correct/present/absent
+        setKeyState(ch, st);
+      }
+      paintKeyboard();
+
+      if(guess === secret){
+        done = true;
+        setStatus("🎉 You got it! The word was " + secret + ".");
+        showToast("Winner!");
+        return;
+      }
+
+      row++;
+      col = 0;
+      updateTries();
+
+      if(row >= ROWS){
+        done = true;
+        setStatus("Game over. The word was " + secret + ".");
+        showToast("Better luck next time!");
+      }else{
+        setStatus("Nice. Keep going…");
+      }
+    }
+
+    function setKeyState(letter, state){
+      const strength = { absent: 1, present: 2, correct: 3 };
+      const current = keyState.get(letter);
+      if(!current || strength[state] > strength[current]){
+        keyState.set(letter, state);
+      }
+    }
+
+    function scoreGuess(guess, target){
+      // Wordle-like scoring with duplicate handling:
+      // 1) Mark correct spots
+      // 2) Mark present spots using remaining counts
+      const out = Array(COLS).fill("absent");
+      const used = Array(COLS).fill(false);
+
+      // counts for remaining letters in target not matched as correct
+      const counts = {};
+      for(let i=0;i<COLS;i++){
+        if(guess[i] === target[i]){
+          out[i] = "correct";
+          used[i] = true;
+        }else{
+          counts[target[i]] = (counts[target[i]] || 0) + 1;
+        }
+      }
+
+      for(let i=0;i<COLS;i++){
+        if(used[i]) continue;
+        const ch = guess[i];
+        if(counts[ch] > 0){
+          out[i] = "present";
+          counts[ch]--;
+        }
+      }
+
+      return out;
+    }
+
+    function revealRow(result, guess){
+      // Flip animation with slight delay per cell
+      for(let i=0;i<COLS;i++){
+        const el = cellEl(row, i);
+        el.classList.add("flip");
+        setTimeout(() => {
+          el.classList.add("reveal", result[i]);
+          el.classList.remove("flip");
+        }, 80 + i*90);
+      }
+    }
+
+    /***************
+     * HINT (fun + simple)
+     ***************/
+    function giveHint(){
+      if(done) return showToast("Start a new game for hints.");
+      if(hintUsed) return showToast("Hint already used.");
+
+      // Reveal one correct-position letter that isn't already fixed by the player.
+      const guessRow = grid[row];
+      const candidates = [];
+      for(let i=0;i<COLS;i++){
+        if(guessRow[i] !== secret[i]) candidates.push(i);
+      }
+
+      if(candidates.length === 0){
+        hintTextEl.textContent = "You already matched all positions in this row… which is suspicious.";
+        hintUsed = true;
+        return;
+      }
+
+      const idx = candidates[Math.floor(Math.random() * candidates.length)];
+      const letter = secret[idx];
+
+      hintUsed = true;
+      hintTextEl.textContent = `Hint: Position ${idx+1} is ${letter}.`;
+      showToast(`Hint: #${idx+1} is ${letter}`);
+
+      // If the current row has that spot empty, auto-fill it (nice UX).
+      if(grid[row][idx] === ""){
+        grid[row][idx] = letter;
+        paintCell(row, idx, letter);
+        // keep cursor at first empty spot
+        col = Math.max(col, 0);
+        while(col < COLS && grid[row][col]) col++;
+      }
+    }
+
+    /***************
+     * INPUT HANDLERS
+     ***************/
+    function onKeyDown(e){
+      if(e.key === "Enter") return handleKey("ENTER");
+      if(e.key === "Backspace") return handleKey("DEL");
+
+      const k = e.key.toUpperCase();
+      if(/^[A-Z]$/.test(k)) handleKey(k);
+    }
+
+    document.getElementById("newGameBtn").addEventListener("click", resetGame);
+    hintBtn.addEventListener("click", giveHint);
+    window.addEventListener("keydown", onKeyDown);
+
+    // Start
+    resetGame();
+  </script>
+</body>
+</html>

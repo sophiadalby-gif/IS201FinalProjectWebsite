@@ -1,0 +1,233 @@
+/* ================================
+   Sophie’s Music Site — Sleek Theme
+   Palette: light blue, white, beige
+   Typography: thin + tasteful italics
+   ================================ */
+
+/* Optional (recommended): add to your HTML <head> for sleek fonts:
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+*/
+
+:root{
+  --blue-50: #eef7ff;
+  --blue-100:#d9efff;
+  --blue-300:#8ed0ff;
+  --blue-600:#1b76b8;
+
+  --beige-50:#fbf6ee;
+  --beige-100:#f4eadb;
+
+  --white: #ffffff;
+  --ink: #0f172a;     /* deep navy text */
+  --muted:#475569;    /* slate text */
+  --border: rgba(15, 23, 42, 0.12);
+
+  --radius: 18px;
+  --shadow: 0 18px 55px rgba(15, 23, 42, 0.10);
+
+  --sans: ui-sans-serif, system-ui, -apple-system, "Inter", Segoe UI, Roboto, Helvetica, Arial;
+  --serif: ui-serif, "Playfair Display", Georgia, "Times New Roman", Times, serif;
+}
+
+*,
+*::before,
+*::after{
+  box-sizing: border-box;
+}
+
+html, body{
+  height: 100%;
+}
+
+body{
+  margin: 0;
+  font-family: var(--sans);     /* font family requirement */
+  font-weight: 300;             /* thin */
+  color: var(--ink);            /* font color requirement */
+  line-height: 1.65;
+  background:
+    radial-gradient(900px 600px at 18% 12%, rgba(142,208,255,0.22), transparent 60%),
+    radial-gradient(900px 600px at 85% 20%, rgba(244,234,219,0.85), transparent 65%),
+    linear-gradient(180deg, var(--blue-50), var(--beige-50));
+  padding: 18px;
+}
+
+/* =================================
+   Layout: 3-column + header/footer
+   Uses your existing div classes
+   ================================= */
+
+.common{
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(255,255,255,0.78);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+
+/* Grid positioning for your blocks */
+.header, .left, .main, .right, .footer{
+  width: min(1200px, 96%);
+  margin: 0 auto 14px auto;
+}
+
+.header{
+  background: linear-gradient(90deg, rgba(142,208,255,0.25), rgba(244,234,219,0.65));
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+}
+
+.footer{
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  background: rgba(255,255,255,0.70);
+}
+
+.left, .main, .right{
+  display: inline-block;
+  vertical-align: top;
+}
+
+/* Sidebars */
+.left, .right{
+  width: 18%;
+  min-height: 420px;
+  background: rgba(244,234,219,0.65);
+  color: var(--muted);
+}
+
+/* Main content */
+.main{
+  width: 60%;
+  min-height: 420px;
+  background: rgba(255,255,255,0.86);
+}
+
+/* Responsive: stack columns on smaller screens */
+@media (max-width: 950px){
+  .left, .right, .main{
+    display: block;
+    width: min(1200px, 96%);
+    margin: 0 auto 14px auto;
+  }
+}
+
+
+h1{
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic; /* tasteful italics */
+  letter-spacing: 0.2px;
+  font-size: clamp(28px, 3vw, 40px);
+}
+
+h2{
+  margin: 18px 0 8px;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 14px;
+  color: rgba(15, 23, 42, 0.78);
+}
+
+h3{
+  margin: 18px 0 8px;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-style: italic;
+  color: rgba(15, 23, 42, 0.85);
+}
+
+p{
+  margin: 10px 0;
+  color: var(--muted);
+}
+
+/* Lists */
+ul{
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+li{
+  margin: 8px 0;
+}
+
+/* Links */
+a{
+  color: var(--blue-600);
+  text-decoration: none;
+  font-weight: 400;
+  border-bottom: 1px solid rgba(27,118,184,0.22);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+a:hover{
+  background: rgba(142,208,255,0.18);
+  border-bottom-color: rgba(27,118,184,0.55);
+}
+
+/* =================================
+   Media: images / iframes / embeds
+   ================================= */
+
+img{
+  /* display: block; */
+  max-width: 100%;
+  /* height: auto; */
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 35px rgba(15,23,42,0.10);
+  margin: 14px 0;
+}
+
+iframe{
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 35px rgba(15,23,42,0.10);
+  margin: 14px 0;
+}
+
+/* Tableau container (keeps it from exploding the page) */
+.tableauPlaceholder{
+  width: 100% !important;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(238,247,255,0.55);
+}
+
+/* =================================
+   Your existing class hook
+   ================================= */
+
+/* You used: <p class = redtext</p> (also missing > in HTML)
+   Keeping this for your assignment + quick visual cue */
+.redtext{
+  color: #b91c1c;
+  font-style: italic;
+}
+
+/* =================================
+   Nice polish helpers
+   ================================= */
+
+.common.header::after{
+  content: "music that speaks to the soul";
+  display: block;
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  color: rgba(15, 23, 42, 0.70);
+  font-size: 12px;
+}
